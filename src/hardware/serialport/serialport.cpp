@@ -657,7 +657,7 @@ void CSerial::Write_FCR (uint8_t data) {
 		// FIFO was switched off
 		errors_in_fifo=0;
 		errorfifo->setSize(1);
-		rxfifo->setSize(1);
+		rxfifo->setSize(rib_rx_fifo_size);
 		txfifo->setSize(1);
 		rx_interrupt_threshold=1;
 	}
@@ -1170,6 +1170,18 @@ CSerial::CSerial(Bitu id, CommandLine* cmd) {
 	}
 #endif
 	fifosize=16;
+	// Opt in only for Motorola RIB mode. Keep the guest-visible FCR and
+	// the transmit buffer unchanged; only the legacy RX holding queue grows.
+	Bitu requested_rx_size = 1;
+	std::string rib_mode;
+	if (cmd->FindStringBegin("rib:",rib_mode,false) && rib_mode!="0" &&
+	    getBituSubstring("ribbuf:",&requested_rx_size,cmd) &&
+	    requested_rx_size >= 1 && requested_rx_size <= fifosize) {
+		rib_rx_fifo_size = requested_rx_size;
+		LOG_MSG("Serial%d: RIB RX holding buffer %d bytes (experimental)",
+		        (int)COMNUMBER,(int)rib_rx_fifo_size);
+	}
+
 
 	errorfifo = new MyFifo(fifosize);
 	rxfifo = new MyFifo(fifosize);
