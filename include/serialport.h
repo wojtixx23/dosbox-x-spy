@@ -425,6 +425,8 @@ private:
 	Bitu errors_in_fifo;
 	Bitu rx_interrupt_threshold;
 	Bitu fifosize;
+	// RIB compatibility: optional RX-only buffer when guest FIFO is off.
+	Bitu rib_rx_fifo_size = 1;
 	uint8_t FCR;
 	bool sync_guardtime;
 	#define FIFO_STATUS_ACTIVE 0xc0 // FIFO is active AND works ;)
